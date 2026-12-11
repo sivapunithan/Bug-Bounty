@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { CircleCheck, Lightbulb, Lock, Play, Send } from 'lucide-react';
-import { BLANK, fixCode, friendly, sameOutput } from '../../shared/output.js';
+import { BLANK, fixCode, friendly, MAX_CODE, sameOutput } from '../../shared/output.js';
 import { seconds } from './Leaderboard.jsx';
 import { runCode } from './run.js';
 import { socket } from './socket.js';
@@ -13,13 +14,18 @@ const typedWords = (starter, code) => {
   return code?.match(new RegExp(`^${pattern}$`))?.slice(1);
 };
 
-// One task: type into the boxes in the code, then Run and Submit.
+// Symbols that are slow to find on a phone keyboard.
+const KEYS = ['( )', '{ }', ';', '"', '=', '+', '%', '<', '>'];
+
+// One task: type into the boxes in the code (or write it all), then Run and Submit.
 export default function Playground({ question, number, take, roll, mine, locked, online }) {
   // kept on the phone, so a reload or a locked screen does not lose the work
-  const key = `typed:${roll}:${take}:${question.starter}`;
+  const key = `typed:${roll}:${take}:${question.title}`;
+  const full = !question.starter; // an empty editor: the student writes all the code
   const parts = question.starter.split(BLANK);
+  const editor = useRef(null);
   const [words, setWords] = useState(
-    () => JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? typedWords(question.starter, mine?.code) ?? parts.slice(1).map(() => ''),
+    () => JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? (full ? [mine?.code ?? ''] : typedWords(question.starter, mine?.code) ?? parts.slice(1).map(() => '')),
   );
   const [result, setResult] = useState(null); // { output, error, hint }
   const [busy, setBusy] = useState(false);
@@ -27,7 +33,7 @@ export default function Playground({ question, number, take, roll, mine, locked,
   const solved = mine?.solved;
   const closed = solved || locked;
   const empty = words.some((word) => !word.trim());
-  const code = parts.reduce((text, part, i) => text + (words[i - 1].trim() || BLANK) + part);
+  const code = full ? words[0] : parts.reduce((text, part, i) => text + (words[i - 1].trim() || BLANK) + part);
 
   useEffect(() => sessionStorage.setItem(key, JSON.stringify(words)), [words]);
 
@@ -38,6 +44,18 @@ export default function Playground({ question, number, take, roll, mine, locked,
     if (stuck) setHint(true); // keep the hint up while they fix it
     setWords(words.map((old, i) => (i === box ? word : old)));
     setResult(null);
+  };
+
+  const insert = (symbol) => {
+    const box = editor.current;
+    const { selectionStart: from, selectionEnd: to } = box;
+    const pair = symbol.length === 3 && symbol[1] === ' ';
+    const next = code.slice(0, from) + (pair ? symbol.replace(' ', '') : symbol) + code.slice(to);
+    if (next.length > MAX_CODE) return;
+    flushSync(() => change(0, next)); // update the box now, so the cursor can be placed
+    const at = from + (pair ? 1 : symbol.length); // pairs leave the cursor between them
+    box.focus();
+    box.setSelectionRange(at, at);
   };
 
   const run = async () => {
@@ -72,6 +90,24 @@ export default function Playground({ question, number, take, roll, mine, locked,
         <pre className="given" aria-label="Given code">
           <code>{question.setup}</code>
         </pre>
+        {full ? (
+          <textarea
+            ref={editor}
+            value={code}
+            onChange={(e) => change(0, e.target.value)}
+            onPaste={block} // typed, not pasted in from somewhere else
+            onDrop={block}
+            readOnly={closed}
+            maxLength={MAX_CODE}
+            rows={Math.max(8, code.split('\n').length + 1)}
+            placeholder="// write your code here"
+            aria-label="Your code"
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck="false"
+          />
+        ) : (
         <pre className="yours">
           <code>
             {parts.map((part, i) => (
@@ -98,11 +134,23 @@ export default function Playground({ question, number, take, roll, mine, locked,
             ))}
           </code>
         </pre>
+        )}
       </div>
+
+      {full && !closed && (
+        <div className="keys">
+          {KEYS.map((symbol) => (
+            // keep the keyboard open: don't take focus from the editor
+            <button key={symbol} type="button" onPointerDown={block} onClick={() => insert(symbol)}>
+              {symbol}
+            </button>
+          ))}
+        </div>
+      )}
 
       {!closed && (
         <>
-          <p className="say">{stuck ? 'Not yet. Change your answer and try again.' : empty ? 'Type your answer in each box' : 'All filled. Press Run to try it.'}</p>
+          <p className="say">{stuck ? 'Not yet. Change your answer and try again.' : empty ? (full ? 'Write your code in the box' : 'Type your answer in each box') : 'Ready. Press Run to try it.'}</p>
           <div className="helpers">
             <button type="button" onClick={() => setHint(!hint)} aria-expanded={hint}>
               <Lightbulb size="1em" aria-hidden="true" /> Hint

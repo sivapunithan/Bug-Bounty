@@ -3,6 +3,7 @@
 // "answers" fill the blanks in order; "extras" are wrong words the tests check are rejected.
 // "cases" are the lines placed above the code. Students see the first one. The others are secret,
 // so typing the expected output by hand does not pass.
+// A task with a "solution" and no "starter" gives an empty editor: students write all the code.
 export default [
   {
     topic: 'Variables',
@@ -198,5 +199,33 @@ while (i <= 5) {
 }`,
     answers: ['*', '++'],
     extras: ['+', '--'],
+  },
+  {
+    topic: 'Loops with if',
+    title: 'Even numbers',
+    task: 'Print only the even numbers from 1 to n.',
+    hint: 'Use a for loop from 1 to n. Inside it, if (i % 2 === 0) print i.',
+    cases: ['const n = 10;', 'const n = 6;'],
+    solution: `for (let i = 1; i <= n; i++) {
+  if (i % 2 === 0) {
+    console.log(i);
+  }
+}`,
+  },
+  {
+    topic: 'Loops with if',
+    title: 'Small or big',
+    task: 'Count from 1 to n. Print Small for 1, 2 and 3, and Big for the rest.',
+    hint: 'Start with let i = 1. Inside while (i <= n), use if (i <= 3) and else, then i++.',
+    cases: ['const n = 5;', 'const n = 7;'],
+    solution: `let i = 1;
+while (i <= n) {
+  if (i <= 3) {
+    console.log("Small");
+  } else {
+    console.log("Big");
+  }
+  i++;
+}`,
   },
 ];

@@ -68,4 +68,15 @@ while (coins > 0) {
 }`,
     points: ['The condition is checked before every round', 'Something inside must change, or it never stops', 'If it is false at the start, it never runs'],
   },
+  'Loops with if': {
+    line: 'Put an if inside a loop to decide what happens in each round.',
+    code: `for (let i = 1; i <= 5; i++) {
+  if (i === 3) {
+    console.log("Three!");
+  } else {
+    console.log(i);
+  }
+}`,
+    points: ['The loop repeats', 'The if is checked in every round', 'Close every { with a }'],
+  },
 };

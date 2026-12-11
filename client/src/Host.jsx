@@ -213,7 +213,7 @@ export default function Host() {
                   <p className="task">{question.task}</p>
                   <div className="split">
                     <pre>
-                      <code>{`${question.setup}\n\n${question.starter}`}</code>
+                      <code>{`${question.setup}\n\n${question.starter || '// write your code here'}`}</code>
                     </pre>
                     <div className="expected">
                       <h3>Expected output</h3>

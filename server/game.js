@@ -43,11 +43,12 @@ function batched(send) {
   };
 }
 
-// The solution is the starter with its blanks filled; running it gives the expected output.
-const prepare = ({ cases, answers, extras = [], ...challenge }) => {
-  const solution = fill(challenge.starter, answers);
+// The solution is written out, or is the starter with its blanks filled; running it gives the expected output.
+const prepare = ({ cases, answers, extras, starter = '', ...challenge }) => {
+  const solution = challenge.solution ?? fill(starter, answers);
   return {
     ...challenge,
+    starter,
     solution,
     cases: cases.map((setup) => {
     const { output, error } = run(`${setup}\n${fixCode(solution, setup)}`);

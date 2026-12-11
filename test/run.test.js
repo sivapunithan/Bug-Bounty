@@ -39,9 +39,9 @@ test('marking forgives the usual beginner slips', () => {
 });
 
 test('every task passes with its answers, fails with a wrong word, and cannot be hand-typed', () => {
-  for (const { title, topic, cases, starter, answers, extras, hint } of challenges) {
+  for (const { title, topic, cases, starter = '', answers = [], extras = [], hint, ...rest } of challenges) {
     assert.equal(starter.split('___').length - 1, answers.length, `${title}: one answer per blank`);
-    const solution = fill(starter, answers);
+    const solution = rest.solution ?? fill(starter, answers);
     const outputs = cases.map((setup) => run(`${setup}\n${solution}`));
     assert.ok(outputs.every((o) => !o.error && o.output), title);
     const expected = outputs.map((o) => o.output);
