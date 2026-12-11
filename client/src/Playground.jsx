@@ -46,6 +46,7 @@ export default function Playground({ question, number, roll, mine, locked, onlin
   };
 
   const matches = result && !result.error && sameOutput(result.output, question.expected);
+  const stuck = result && (!matches || result.hint); // first-timers get help without asking
 
   return (
     <>
@@ -78,7 +79,7 @@ export default function Playground({ question, number, roll, mine, locked, onlin
 
       {!closed && (
         <>
-          <p className="say">{blanks > 0 ? `Tap a word to fill the ${BLANK}` : 'All filled. Press Run to try it.'}</p>
+          <p className="say">{blanks > 0 ? `Tap a word to fill the ${BLANK}` : stuck ? 'Not yet. Tap Start again and try another word.' : 'All filled. Press Run to try it.'}</p>
           <div className="chips">
             {question.chips.map((word) => (
               // fills the first blank; the phone keyboard stays closed
@@ -95,7 +96,7 @@ export default function Playground({ question, number, roll, mine, locked, onlin
               <Lightbulb size="1em" aria-hidden="true" /> Hint
             </button>
           </div>
-          {hint && <p className="hint">{question.hint}</p>}
+          {(hint || stuck) && <p className="hint">{question.hint}</p>}
         </>
       )}
 
