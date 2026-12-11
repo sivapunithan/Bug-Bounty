@@ -6,7 +6,7 @@ export const socket = io({ transports: ['websocket', 'polling'], tryAllTransport
 
 // Listen from the moment the socket exists. Listening only after a screen appears
 // can miss the connection and the first state.
-let snapshot = { players: [], phase: 'ready', elapsedMs: 0, slide: 'welcome', intro: null, ended: false, unrevealed: 0, number: 0, total: 0, topic: '', answered: 0, question: null, results: null, picked: [], spin: null, online: false, mine: { number: 0, solved: false, ms: null, code: null }, students: [] };
+let snapshot = { players: [], phase: 'ready', elapsedMs: 0, slide: 'welcome', intro: null, ended: false, unrevealed: 0, number: 0, take: 0, total: 0, topic: '', answered: 0, question: null, results: null, picked: [], spin: null, online: false, mine: { number: 0, solved: false, ms: null, code: null }, students: [] };
 const subscribers = new Set();
 const update = (changes) => {
   snapshot = { ...snapshot, ...changes };
@@ -38,7 +38,7 @@ export function useStopwatch(state) {
     const start = performance.now() - state.elapsedMs;
     const id = setInterval(() => setMs(performance.now() - start), 200);
     return () => clearInterval(id);
-  }, [state.number, state.phase, state.elapsedMs]);
+  }, [state.number, state.take, state.phase, state.elapsedMs]);
 
   return Math.floor(ms / 1000);
 }

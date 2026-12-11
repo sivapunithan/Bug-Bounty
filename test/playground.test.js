@@ -119,3 +119,22 @@ test('only the host sees students and their code, and only the host can act', ()
     await host('finish');
     assert.equal((await state()).ended, true);
   }));
+
+test('only the host can start a task again, which clears answers, times and scores for it', () =>
+  withGame({}, async ({ join, ask, host, state }) => {
+    const a = await join('1');
+    await host('open');
+    await ask(a, 'submit', { code: RIGHT, number: 1 });
+    await host('lock');
+    await host('reveal');
+    assert.equal(score(await state(), '1'), 10);
+    assert.equal((await host('restart', 'guess')).ok, false);
+
+    const mine = once(a, 'mine', { signal: AbortSignal.timeout(2000) });
+    await host('restart');
+    assert.deepEqual([(await mine)[0].solved, (await state()).phase], [false, 'open']);
+    const now = await state();
+    assert.deepEqual([now.take, now.answered, score(now, '1'), now.results], [1, 0, 0, null]);
+    await sleep(900);
+    assert.equal((await ask(a, 'submit', { code: RIGHT, number: 1 })).passed, true);
+  }));

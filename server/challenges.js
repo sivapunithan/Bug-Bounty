@@ -1,6 +1,6 @@
 // Edit this list to change the tasks. Restart the server afterwards.
-// Students get "starter" in their editor and fill each ___ by tapping a word (or typing).
-// "answers" fill the blanks in order; "extras" are wrong words mixed in with them.
+// Students see "starter" with a box at each ___ and type their answer into it.
+// "answers" fill the blanks in order; "extras" are wrong words the tests check are rejected.
 // "cases" are the lines placed above the code. Students see the first one. The others are secret,
 // so typing the expected output by hand does not pass.
 export default [

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Dices, Eye, Flag, Lightbulb, ListChecks, Lock, LockOpen, Play, Smartphone, Trophy, Users, Volume1, Volume2, VolumeX, Undo2, X, Zap,
+  ArrowLeft, ArrowRight, BookOpen, Dices, Eye, Flag, Lightbulb, ListChecks, Lock, LockOpen, Play, Smartphone, Trophy, Users, Volume1, Volume2, VolumeX, Undo2, X, Zap, RotateCcw,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import Brand from './Brand.jsx';
@@ -30,6 +30,7 @@ export default function Host() {
   const [board, setBoard] = useState(null); // 'all' | 'winners'
   const [studentsOpen, setStudentsOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [askRestart, setAskRestart] = useState(false); // Start again needs a second press
   const sound = useSyncExternalStore(subscribeSound, soundStatus);
   const lastPhase = useRef(phase);
 
@@ -76,6 +77,10 @@ export default function Host() {
     if (before === 'open' && phase === 'locked') sounds.lock();
     else if (before !== phase && phase === 'open') sounds.start();
   }, [phase]);
+
+  useEffect(() => {
+    setAskRestart(false);
+  }, [game.number, game.slide, game.phase, game.take]);
 
   if (!loggedIn) {
     return (
@@ -309,6 +314,11 @@ export default function Host() {
               <Eye size="1.1em" aria-hidden="true" /> Reveal answer
             </button>
           </>
+        )}
+        {slide === 'question' && phase !== 'ready' && (
+          <button className="plain" disabled={!online} onClick={() => (askRestart ? act('restart') : setAskRestart(true))} onBlur={() => setAskRestart(false)}>
+            <RotateCcw size="1.1em" aria-hidden="true" /> {askRestart ? 'Clear all answers?' : 'Start again'}
+          </button>
         )}
         {slide === 'question' && (
           <button className={phase === 'revealed' && !last ? 'primary' : 'plain'} disabled={!online || last} onClick={() => act('next')}>

@@ -1,28 +1,42 @@
-import { useEffect, useState } from 'react';
-import { CircleCheck, Lightbulb, Lock, Play, RotateCcw, Send } from 'lucide-react';
-import { BLANK, fixCode, friendly, MAX_CODE, sameOutput } from '../../shared/output.js';
+import { Fragment, useEffect, useState } from 'react';
+import { CircleCheck, Lightbulb, Lock, Play, Send } from 'lucide-react';
+import { BLANK, fixCode, friendly, sameOutput } from '../../shared/output.js';
 import { seconds } from './Leaderboard.jsx';
 import { runCode } from './run.js';
 import { socket } from './socket.js';
 
 const block = (e) => e.preventDefault();
 
-// One task: fill the blanks by tapping words, then Run and Submit.
-export default function Playground({ question, number, roll, mine, locked, online }) {
+// The typed words, read back out of code the server has kept (after a reload on another phone).
+const typedWords = (starter, code) => {
+  const pattern = starter.split(BLANK).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]*?)');
+  return code?.match(new RegExp(`^${pattern}$`))?.slice(1);
+};
+
+// One task: type into the boxes in the code, then Run and Submit.
+export default function Playground({ question, number, take, roll, mine, locked, online }) {
   // kept on the phone, so a reload or a locked screen does not lose the work
-  const key = `code:${roll}:${question.starter}`;
-  const [code, setCode] = useState(() => sessionStorage.getItem(key) ?? mine?.code ?? question.starter);
+  const key = `typed:${roll}:${take}:${question.starter}`;
+  const parts = question.starter.split(BLANK);
+  const [words, setWords] = useState(
+    () => JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? typedWords(question.starter, mine?.code) ?? parts.slice(1).map(() => ''),
+  );
   const [result, setResult] = useState(null); // { output, error, hint }
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState(false);
   const solved = mine?.solved;
   const closed = solved || locked;
-  const blanks = code.split(BLANK).length - 1;
+  const empty = words.some((word) => !word.trim());
+  const code = parts.reduce((text, part, i) => text + (words[i - 1].trim() || BLANK) + part);
 
-  useEffect(() => sessionStorage.setItem(key, code), [code]);
+  useEffect(() => sessionStorage.setItem(key, JSON.stringify(words)), [words]);
 
-  const change = (next) => {
-    setCode(next);
+  const matches = result && !result.error && sameOutput(result.output, question.expected);
+  const stuck = result && (!matches || result.hint); // first-timers get help without asking
+
+  const change = (box, word) => {
+    if (stuck) setHint(true); // keep the hint up while they fix it
+    setWords(words.map((old, i) => (i === box ? word : old)));
     setResult(null);
   };
 
@@ -45,9 +59,6 @@ export default function Playground({ question, number, roll, mine, locked, onlin
     });
   };
 
-  const matches = result && !result.error && sameOutput(result.output, question.expected);
-  const stuck = result && (!matches || result.hint); // first-timers get help without asking
-
   return (
     <>
       <p className="task">{question.task}</p>
@@ -61,37 +72,38 @@ export default function Playground({ question, number, roll, mine, locked, onlin
         <pre className="given" aria-label="Given code">
           <code>{question.setup}</code>
         </pre>
-        <textarea
-          value={code}
-          onChange={(e) => change(e.target.value)}
-          onPaste={block} // typed or tapped, not pasted in from somewhere else
-          onDrop={block}
-          readOnly={closed}
-          maxLength={MAX_CODE}
-          rows={code.split('\n').length + 1}
-          aria-label="Your code"
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck="false"
-        />
+        <pre className="yours">
+          <code>
+            {parts.map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && (
+                  <input
+                    value={words[i - 1]}
+                    onChange={(e) => change(i - 1, e.target.value)}
+                    onPaste={block} // typed, not pasted in from somewhere else
+                    onDrop={block}
+                    onKeyDown={(e) => e.key === 'Enter' && !closed && !empty && !busy && run()}
+                    readOnly={closed}
+                    maxLength={40}
+                    style={{ width: `${Math.max(4, words[i - 1].length + 1)}ch` }}
+                    aria-label={`Blank ${i}`}
+                    autoCapitalize="off"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck="false"
+                  />
+                )}
+                {part}
+              </Fragment>
+            ))}
+          </code>
+        </pre>
       </div>
 
       {!closed && (
         <>
-          <p className="say">{blanks > 0 ? `Tap a word to fill the ${BLANK}` : stuck ? 'Not yet. Tap Start again and try another word.' : 'All filled. Press Run to try it.'}</p>
-          <div className="chips">
-            {question.chips.map((word) => (
-              // fills the first blank; the phone keyboard stays closed
-              <button key={word} type="button" disabled={blanks === 0} onClick={() => change(code.replace(BLANK, () => word))}>
-                {word}
-              </button>
-            ))}
-          </div>
+          <p className="say">{stuck ? 'Not yet. Change your answer and try again.' : empty ? 'Type your answer in each box' : 'All filled. Press Run to try it.'}</p>
           <div className="helpers">
-            <button type="button" onClick={() => change(question.starter)}>
-              <RotateCcw size="1em" aria-hidden="true" /> Start again
-            </button>
             <button type="button" onClick={() => setHint(!hint)} aria-expanded={hint}>
               <Lightbulb size="1em" aria-hidden="true" /> Hint
             </button>
@@ -127,10 +139,10 @@ export default function Playground({ question, number, roll, mine, locked, onlin
           </p>
         ) : (
           <div className="buttons">
-            <button disabled={busy || blanks > 0} onClick={run}>
+            <button disabled={busy || empty} onClick={run}>
               <Play size="1.1em" aria-hidden="true" /> Run
             </button>
-            <button className="primary" disabled={busy || blanks > 0 || !online} onClick={submit}>
+            <button className="primary" disabled={busy || empty || !online} onClick={submit}>
               <Send size="1.1em" aria-hidden="true" /> {busy ? 'Checking…' : 'Submit'}
             </button>
           </div>

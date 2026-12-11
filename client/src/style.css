@@ -263,11 +263,10 @@ h3 { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .player .expected pre { max-height: 9rem; overflow: auto; }
 .editor { overflow: hidden; background: var(--code); border-radius: 10px; flex-shrink: 0; }
 .player .editor .given { margin: 0; border-radius: 0; color: #b9b4a5; border-bottom: 1px dashed #55524a; }
-.editor textarea { display: block; width: 100%; padding: 0.7rem; font: 16px/1.5 var(--mono); font-variant-ligatures: none; color: #f1eee4; caret-color: #f59e0b; background: transparent; border: 0; resize: vertical; user-select: text; -webkit-user-select: text; tab-size: 2; }
-.editor textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.player .editor .yours { margin: 0; border-radius: 0; background: transparent; color: #f1eee4; font: 16px/2.4 var(--mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
+.editor input { display: inline-block; max-width: 100%; margin: 0 0.15rem; padding: 0.15rem 0.2rem; font: 700 16px/1.4 var(--mono); font-variant-ligatures: none; text-align: center; color: #1f1d18; background: #fdf0d5; border: 2px solid #f59e0b; border-radius: 6px; user-select: text; -webkit-user-select: text; }
+.editor input:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
 .say { font-weight: 700; color: var(--accent); }
-.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
-.chips button { min-width: 4rem; min-height: 3rem; font: 700 1.15rem var(--mono); font-variant-ligatures: none; border-width: 2px; border-bottom-width: 4px; border-radius: 12px; touch-action: manipulation; }
 .helpers { display: flex; justify-content: center; gap: 0.6rem; }
 .helpers button { padding: 0.4rem 0.8rem; font-size: 0.9rem; color: var(--muted); }
 .hint { padding: 0.6rem 0.8rem; font-weight: 600; background: #fdf0d5; border-radius: 10px; }

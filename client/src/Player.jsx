@@ -175,8 +175,8 @@ export default function Player() {
               </div>
             </>
           ) : (
-            // the key gives each task its own editor
-            <Playground key={number} question={question} number={number} roll={me.roll} mine={answer} locked={phase === 'locked'} online={online} />
+            // the key gives each task, and each fresh start of it, its own empty boxes
+            <Playground key={`${number}:${game.take}`} take={game.take} question={question} number={number} roll={me.roll} mine={answer} locked={phase === 'locked'} online={online} />
           )}
         </>
       )}

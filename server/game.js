@@ -49,7 +49,6 @@ const prepare = ({ cases, answers, extras = [], ...challenge }) => {
   return {
     ...challenge,
     solution,
-    chips: [...new Set([...answers, ...extras])].sort(),
     cases: cases.map((setup) => {
     const { output, error } = run(`${setup}\n${fixCode(solution, setup)}`);
     if (error) throw new Error(`The solution for "${challenge.title}" fails: ${error}`);
@@ -71,7 +70,7 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
   const players = new Map(); // token -> { roll, name, socketId }
   // Every question keeps its own answers, so the host can go back and forward freely.
   // status: ready -> open <-> locked -> revealed
-  const rounds = quiz.map(() => ({ status: 'ready', answers: new Map(), elapsed: 0, since: 0 }));
+  const rounds = quiz.map(() => ({ status: 'ready', answers: new Map(), elapsed: 0, since: 0, take: 0 }));
   // What the host steps through: the front screen, then each topic's intro followed by its questions.
   const slides = [{ type: 'welcome', q: 0 }];
   quiz.forEach(({ topic }, q) => {
@@ -122,7 +121,7 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
   };
 
   const publicState = () => {
-    const { topic, title, task, cases, starter, chips, hint } = quiz[index];
+    const { topic, title, task, cases, starter, hint } = quiz[index];
     const { type } = slides[position];
     // the front screen and intros have nothing open, answered or revealed
     const round = onQuestion() ? rounds[index] : { status: 'ready', answers: new Map(), elapsed: 0 };
@@ -136,11 +135,12 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
       unrevealed: rounds.filter((r) => r.status !== 'revealed' && solvedCount(r) > 0).length,
       elapsedMs: elapsed(round),
       number: index + 1,
+      take: rounds[index].take, // goes up when the host starts the task again
       total: quiz.length,
       topic,
       answered: solvedCount(round),
       // Nothing is sent early, so nobody can read ahead in the browser tools.
-      question: round.status === 'ready' ? null : { title, task, hint, starter, chips, setup: cases[0].setup, expected: cases[0].expected },
+      question: round.status === 'ready' ? null : { title, task, hint, starter, setup: cases[0].setup, expected: cases[0].expected },
       results: round.status === 'revealed' ? results() : null,
       picked,
       spin: spin && { id: spin.id, roll: spin.roll, pool: spin.pool, msLeft: spinLeft() },
@@ -210,6 +210,12 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
       if (!onQuestion() || round.status !== 'locked') return;
       round.status = 'revealed';
       io.emit('results', { right: results().solved });
+    },
+    // Clears everyone's answers and times for the task on screen and opens it afresh.
+    restart() {
+      const { status, take } = rounds[index];
+      if (!onQuestion() || status === 'ready') return;
+      rounds[index] = { status: 'open', answers: new Map(), elapsed: 0, since: Date.now(), take: take + 1 };
     },
     next: () => move(1),
     prev: () => move(-1),
@@ -321,10 +327,10 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
       on(`host:${name}`, (data, ack) => {
         if (!isHostKey(data.key)) return ack({ ok: false });
         // once the results are published, only "resume" and the roll wheel still work
-        if (ended && ['open', 'lock', 'reveal', 'next', 'prev'].includes(name)) return ack({ ok: true });
+        if (ended && ['open', 'lock', 'reveal', 'restart', 'next', 'prev'].includes(name)) return ack({ ok: true });
         const error = action(data);
         ack({ ok: true, error });
-        if (['next', 'prev'].includes(name)) tellPlayers();
+        if (['next', 'prev', 'restart'].includes(name)) tellPlayers();
         broadcast();
       });
     }
