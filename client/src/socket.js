@@ -1,7 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { io } from 'socket.io-client';
 
-export const socket = io();
+// websocket straight away: fewer requests through the tunnel than starting with polling
+export const socket = io({ transports: ['websocket', 'polling'], tryAllTransports: true });
 
 // Listen from the moment the socket exists. Listening only after a screen appears
 // can miss the connection and the first state.

@@ -5,7 +5,7 @@ import { io as connect } from 'socket.io-client';
 import { createGame } from '../server/game.js';
 
 const KEY = 'test-key';
-const challenges = [1, 2].map((n) => ({ topic: 't', title: `c${n}`, task: 'double n', cases: ['const n = 4;', 'const n = 9;'], solution: 'console.log(n * 2);' }));
+const challenges = [1, 2].map((n) => ({ topic: 't', title: `c${n}`, task: 'double n', cases: ['const n = 4;', 'const n = 9;'], starter: 'console.log(___);', answers: ['n * 2'] }));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Runs a test against its own game, with helpers to join, submit and look at the state.
@@ -58,14 +58,15 @@ test('the server runs the code itself; only code that works for the secret value
     await host('open');
     let now = await state();
     assert.equal(now.question.expected, '8');
-    assert.equal(JSON.stringify(now).includes('n * 2'), false); // the solution is not sent early
+    assert.equal(JSON.stringify(now).includes('console.log(n * 2)'), false); // the filled-in solution is not sent early
     assert.equal(JSON.stringify(now).includes('const n = 9'), false); // nor are the secret values
 
     assert.equal((await ask(a, 'submit', { code: RIGHT, number: 1 })).passed, true);
     const typed = await ask(b, 'submit', { code: 'console.log(8);', number: 1 });
     assert.equal(typed.passed, false);
-    assert.match(typed.hint, /these values only/);
+    assert.match(typed.hint, /variable name/);
     assert.match((await ask(c, 'submit', { code: 'while (true) {}', number: 1 })).error, /never stops/);
+    assert.match((await ask(b, 'submit', { code: 'console.log(___);', number: 1 })).error, /Fill in every/);
     assert.match((await ask(c, 'submit', { code: RIGHT, number: 1 })).error, /Wait a second/);
     assert.equal((await state()).answered, 1);
 
@@ -101,7 +102,7 @@ test('only the host sees students and their code, and only the host can act', ()
     for (const code of [null, 5, '', 'x'.repeat(5000)]) assert.ok((await ask(a, 'submit', { code, number: 1 })).error);
     assert.ok((await ask(a, 'submit', { code: RIGHT, number: 2 })).error); // another task
     await ask(a, 'submit', { code: 'console.log(1)', number: 1 });
-    await sleep(30);
+    await sleep(350);
     assert.equal(leaked, false);
     assert.deepEqual(list.map((s) => [s.roll, s.attempts, s.ms, s.code]), [['1', 1, null, 'console.log(1)'], ['2', 0, null, '']]);
 

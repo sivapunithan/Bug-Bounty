@@ -1,118 +1,202 @@
 // Edit this list to change the tasks. Restart the server afterwards.
-// "cases" are the starting lines placed above the student's code. Students see the first one.
-// The others are secret: the code is also run with them, so typing the expected output
-// by hand does not pass. The expected output is worked out by running "solution".
+// Students get "starter" in their editor and fill each ___ by tapping a word (or typing).
+// "answers" fill the blanks in order; "extras" are wrong words mixed in with them.
+// "cases" are the lines placed above the code. Students see the first one. The others are secret,
+// so typing the expected output by hand does not pass.
 export default [
   {
     topic: 'Variables',
     title: 'Say hello',
-    task: 'Print Hello followed by the name, like the expected output.',
+    task: 'Say hello to the person in name.',
+    hint: 'A variable is written without quotes.',
     cases: ['const name = "Anu";', 'const name = "Ravi";'],
-    solution: 'console.log("Hello, " + name);',
+    starter: 'console.log("Hello " + ___);',
+    answers: ['name'],
+    extras: ['"name"', 'Anu'],
   },
   {
     topic: 'Variables',
     title: 'Total marks',
-    task: 'maths is text. Print the total of both marks as a number.',
-    cases: ['const maths = "40";\nconst science = 35;', 'const maths = "62";\nconst science = 20;'],
-    solution: 'console.log(Number(maths) + science);',
+    task: 'maths is text. Print the total as a number.',
+    hint: 'Which word turns text into a number?',
+    cases: [`const maths = "40";
+const science = 35;`, `const maths = "62";
+const science = 20;`],
+    starter: 'console.log(___(maths) + science);',
+    answers: ['Number'],
+    extras: ['String', 'Total'],
   },
   {
     topic: 'const',
     title: 'Room area',
-    task: 'Store width times height in a const called area, then print area.',
-    cases: ['const width = 5;\nconst height = 4;', 'const width = 9;\nconst height = 3;'],
-    solution: 'const area = width * height;\nconsole.log(area);',
+    task: 'Find the area of the room and print it.',
+    hint: 'Area is width times height. Times is *',
+    cases: [`const width = 5;
+const height = 4;`, `const width = 9;
+const height = 3;`],
+    starter: `const area = width ___ height;
+console.log(___);`,
+    answers: ['*', 'area'],
+    extras: ['+', 'width'],
   },
   {
     topic: 'const',
     title: 'Add the tax',
-    task: 'Make a const called tax with the value 18. Print price plus tax.',
+    task: 'Keep the tax in a const, then print the price with tax.',
+    hint: 'A value that never changes starts with const.',
     cases: ['const price = 200;', 'const price = 550;'],
-    solution: 'const tax = 18;\nconsole.log(price + tax);',
+    starter: `___ tax = 18;
+console.log(price ___ tax);`,
+    answers: ['const', '+'],
+    extras: ['-', 'tax'],
   },
   {
     topic: 'Operators',
     title: 'What is left',
-    task: 'Print the remainder when n is divided by 5.',
+    task: 'Print what is left when n is divided by 5.',
+    hint: 'The remainder sign is %',
     cases: ['const n = 17;', 'const n = 33;'],
-    solution: 'console.log(n % 5);',
+    starter: 'console.log(n ___ 5);',
+    answers: ['%'],
+    extras: ['/', '-'],
   },
   {
     topic: 'Operators',
     title: 'Average marks',
     task: 'Print the average of a and b.',
-    cases: ['const a = 80;\nconst b = 90;', 'const a = 41;\nconst b = 60;'],
-    solution: 'console.log((a + b) / 2);',
+    hint: 'Add the two marks, then divide by how many there are.',
+    cases: [`const a = 80;
+const b = 90;`, `const a = 41;
+const b = 60;`],
+    starter: 'console.log((a ___ b) / ___);',
+    answers: ['+', '2'],
+    extras: ['*', '10'],
   },
   {
     topic: 'Comparison',
     title: 'Did they pass',
-    task: 'The pass mark is 35. Print true if mark passes, otherwise false.',
+    task: 'Print true if mark is 35 or more.',
+    hint: '35 must pass too. "More than or equal" is >=',
     cases: ['const mark = 35;', 'const mark = 12;', 'const mark = 90;'],
-    solution: 'console.log(mark >= 35);',
+    starter: 'console.log(mark ___ 35);',
+    answers: ['>='],
+    extras: ['<', '==='],
   },
   {
     topic: 'Comparison',
     title: 'Text and number',
-    task: 'typed came from an input box. Print true if it is the number 18, otherwise false.',
+    task: 'Print true only when the number typed is 18.',
+    hint: 'Which sign checks that two things are equal?',
     cases: ['const typed = "18";', 'const typed = "81";'],
-    solution: 'console.log(Number(typed) === 18);',
+    starter: 'console.log(Number(typed) ___ 18);',
+    answers: ['==='],
+    extras: ['>', '!=='],
   },
   {
     topic: 'Logical operators',
     title: 'Ride entry',
-    task: 'Print true only if age is at least 12 and height is at least 140.',
-    cases: ['const age = 13;\nconst height = 150;', 'const age = 10;\nconst height = 150;', 'const age = 14;\nconst height = 120;'],
-    solution: 'console.log(age >= 12 && height >= 140);',
+    task: 'Both rules must be true: age 12 or more, height 140 or more.',
+    hint: 'The sign for "and" is &&',
+    cases: [`const age = 13;
+const height = 150;`, `const age = 10;
+const height = 150;`, `const age = 14;
+const height = 120;`],
+    starter: 'console.log(age >= 12 ___ height >= 140);',
+    answers: ['&&'],
+    extras: ['||', '!'],
   },
   {
     topic: 'Logical operators',
     title: 'Weekend check',
-    task: 'Print true if day is Saturday or Sunday, otherwise false.',
+    task: 'Print true if day is Saturday or Sunday.',
+    hint: 'The sign for "or" is ||',
     cases: ['const day = "Sunday";', 'const day = "Monday";', 'const day = "Saturday";'],
-    solution: 'console.log(day === "Saturday" || day === "Sunday");',
+    starter: 'console.log(day === "Saturday" ___ day === "Sunday");',
+    answers: ['||'],
+    extras: ['&&', '+'],
   },
   {
     topic: 'if else',
     title: 'Pass or fail',
-    task: 'The pass mark is 35. Print Pass or Fail.',
+    task: 'Print Pass for 35 or more, otherwise Fail.',
+    hint: 'The word for "otherwise" is else.',
     cases: ['const mark = 50;', 'const mark = 20;', 'const mark = 35;'],
-    solution: 'if (mark >= 35) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}',
+    starter: `if (mark >= 35) {
+  console.log("___");
+} ___ {
+  console.log("Fail");
+}`,
+    answers: ['Pass', 'else'],
+    extras: ['Fail', 'while'],
   },
   {
     topic: 'if else',
     title: 'Which sign',
-    task: 'Print Positive, Negative or Zero for n.',
+    task: 'Print Positive, Negative or Zero.',
+    hint: 'Negative numbers are less than 0.',
     cases: ['const n = -4;', 'const n = 7;', 'const n = 0;'],
-    solution: 'if (n > 0) {\n  console.log("Positive");\n} else if (n < 0) {\n  console.log("Negative");\n} else {\n  console.log("Zero");\n}',
+    starter: `if (n > 0) {
+  console.log("Positive");
+} else if (n ___ 0) {
+  console.log("Negative");
+} else {
+  console.log("___");
+}`,
+    answers: ['<', 'Zero'],
+    extras: ['>', 'Negative'],
   },
   {
     topic: 'for loop',
     title: 'Count up',
-    task: 'Use a for loop to print 1 up to n, one number on each line.',
+    task: 'Print the numbers from 1 up to n.',
+    hint: 'Go on while i is less than or equal to n, adding 1 each time.',
     cases: ['const n = 5;', 'const n = 3;', 'const n = 7;'],
-    solution: 'for (let i = 1; i <= n; i++) {\n  console.log(i);\n}',
+    starter: `for (let i = 1; i ___ n; i___) {
+  console.log(i);
+}`,
+    answers: ['<=', '++'],
+    extras: ['<', '--'],
   },
   {
     topic: 'for loop',
     title: 'Add them all',
-    task: 'Use a for loop to add 1 up to n. Print only the total.',
+    task: 'Add the numbers from 1 to n and print the total.',
+    hint: '+= adds to what is already there.',
     cases: ['const n = 5;', 'const n = 10;', 'const n = 1;'],
-    solution: 'let total = 0;\nfor (let i = 1; i <= n; i++) {\n  total += i;\n}\nconsole.log(total);',
+    starter: `let total = 0;
+for (let i = 1; i <= n; i++) {
+  total ___ i;
+}
+console.log(___);`,
+    answers: ['+=', 'total'],
+    extras: ['=', 'i'],
   },
   {
     topic: 'while loop',
     title: 'Countdown',
-    task: 'Use a while loop to print n down to 1, one number on each line.',
+    task: 'Print the numbers from n down to 1.',
+    hint: 'Counting down: stay at 1 or more, and take away 1.',
     cases: ['const n = 5;', 'const n = 3;'],
-    solution: 'let i = n;\nwhile (i >= 1) {\n  console.log(i);\n  i--;\n}',
+    starter: `let i = n;
+while (i ___ 1) {
+  console.log(i);
+  i___;
+}`,
+    answers: ['>=', '--'],
+    extras: ['<=', '++'],
   },
   {
     topic: 'while loop',
     title: 'Times table',
-    task: 'Use a while loop to print the first five multiples of n, one on each line.',
+    task: 'Print n times 1, 2, 3, 4 and 5.',
+    hint: 'Times is *, and i must go up each round.',
     cases: ['const n = 3;', 'const n = 7;'],
-    solution: 'let i = 1;\nwhile (i <= 5) {\n  console.log(n * i);\n  i++;\n}',
+    starter: `let i = 1;
+while (i <= 5) {
+  console.log(n ___ i);
+  i___;
+}`,
+    answers: ['*', '++'],
+    extras: ['+', '--'],
   },
 ];

@@ -1,11 +1,10 @@
 import { createRoot } from 'react-dom/client';
-// fonts are bundled, so they work without a connection to a font website
-import '@fontsource/bricolage-grotesque/400.css';
-import '@fontsource/bricolage-grotesque/500.css';
-import '@fontsource/bricolage-grotesque/600.css';
-import '@fontsource/bricolage-grotesque/800.css';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/700.css';
+// fonts are bundled (English letters only, to keep the download small)
+import '@fontsource/bricolage-grotesque/latin-400.css';
+import '@fontsource/bricolage-grotesque/latin-600.css';
+import '@fontsource/bricolage-grotesque/latin-800.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
 import Backdrop from './Backdrop.jsx';
 import Player from './Player.jsx';
 import Host from './Host.jsx';

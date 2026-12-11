@@ -161,8 +161,10 @@ pre.big { font-size: 1.8rem; padding: 1.75rem 2rem; }
 .blob.one { top: -18vmax; left: -14vmax; background: #f4a261; }
 .blob.two { right: -16vmax; bottom: -20vmax; background: #8fbf9f; }
 @keyframes float { from { transform: translateY(-8px); } to { transform: translateY(10px); } }
+/* phones: no blur or movement behind the page, which slows cheaper phones down */
 @media (max-width: 600px) {
-  .doodle { font-size: 1.8rem !important; opacity: 0.12; }
+  .doodle { font-size: 1.8rem !important; opacity: 0.12; animation: none; }
+  .blob { display: none; }
 }
 
 /* everything centred; code keeps its indentation inside a centred block */
@@ -263,8 +265,12 @@ h3 { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .player .editor .given { margin: 0; border-radius: 0; color: #b9b4a5; border-bottom: 1px dashed #55524a; }
 .editor textarea { display: block; width: 100%; padding: 0.7rem; font: 16px/1.5 var(--mono); font-variant-ligatures: none; color: #f1eee4; caret-color: #f59e0b; background: transparent; border: 0; resize: vertical; user-select: text; -webkit-user-select: text; tab-size: 2; }
 .editor textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
-.keys button { min-width: 2.6rem; min-height: 2.5rem; padding: 0.3rem 0.5rem; font-family: var(--mono); font-variant-ligatures: none; }
+.say { font-weight: 700; color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.chips button { min-width: 4rem; min-height: 3rem; font: 700 1.15rem var(--mono); font-variant-ligatures: none; border-width: 2px; border-bottom-width: 4px; border-radius: 12px; touch-action: manipulation; }
+.helpers { display: flex; justify-content: center; gap: 0.6rem; }
+.helpers button { padding: 0.4rem 0.8rem; font-size: 0.9rem; color: var(--muted); }
+.hint { padding: 0.6rem 0.8rem; font-weight: 600; background: #fdf0d5; border-radius: 10px; }
 .console pre { color: var(--ink); background: var(--surface); border: 2px solid var(--line); white-space: pre-wrap; max-height: 12rem; overflow: auto; }
 .console.good h3, .console.good pre { color: var(--good); border-color: var(--good); }
 .console.bad h3, .console.bad pre { color: var(--bad); border-color: var(--bad); }

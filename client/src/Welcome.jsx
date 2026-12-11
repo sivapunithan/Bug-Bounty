@@ -12,7 +12,7 @@ export default function Welcome() {
         </span>
         Bug Battle
       </h1>
-      <img src={hosts} alt="Cartoon of the two hosts with open arms" width="738" height="840" />
+      <img src={hosts} alt="Cartoon of the two hosts with open arms" width="527" height="600" />
     </div>
   );
 }

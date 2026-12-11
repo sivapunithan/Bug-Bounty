@@ -4,39 +4,67 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { Server } from 'socket.io';
-import { MAX_CODE, straighten } from '../shared/output.js';
+import { BLANK, fill, fixCode, friendly, MAX_CODE } from '../shared/output.js';
 import { rollPool } from '../shared/rolls.js';
 import defaultChallenges from './challenges.js';
 import defaultIntros from './intros.js';
+import { judge } from './judge.js';
 import { run } from './run.js';
+import { compressed } from './static.js';
 
 const dist = resolve(process.env.CLIENT_DIST || fileURLToPath(new URL('../client/dist', import.meta.url)));
 const MAX_NAME = 20;
 const MAX_ROLL = 12;
 const POINTS = 10; // for solving a task; failed tries cost nothing
-const WAIT_MS = 1500; // between two submissions from the same student
+const WAIT_MS = 800;
+const BATCH_MS = 250; // joins, drops and submissions arriving together are sent out together // between two submissions from the same student
 
-// "use strict" matches the Run button on the phone.
-const mark = (code, setup) => run(`"use strict";\n${setup}\n${code}`);
+// Calls "send" at once, then at most once per BATCH_MS however often it is asked.
+function batched(send) {
+  let timer = null;
+  let again = false;
+  const open = () => {
+    timer = setTimeout(() => {
+      timer = null;
+      if (!again) return;
+      again = false;
+      send();
+      open();
+    }, BATCH_MS);
+    timer.unref();
+  };
+  return () => {
+    if (timer) {
+      again = true;
+      return;
+    }
+    send();
+    open();
+  };
+}
 
-// Work out what each case should print by running the solution.
-const prepare = ({ cases, solution, ...challenge }) => ({
-  ...challenge,
-  solution,
-  cases: cases.map((setup) => {
-    const { output, error } = mark(solution, setup);
+// The solution is the starter with its blanks filled; running it gives the expected output.
+const prepare = ({ cases, answers, extras = [], ...challenge }) => {
+  const solution = fill(challenge.starter, answers);
+  return {
+    ...challenge,
+    solution,
+    chips: [...new Set([...answers, ...extras])].sort(),
+    cases: cases.map((setup) => {
+    const { output, error } = run(`${setup}\n${fixCode(solution, setup)}`);
     if (error) throw new Error(`The solution for "${challenge.title}" fails: ${error}`);
     return { setup, expected: output };
   }),
-});
+  };
+};
 
 export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChallenges, intros = defaultIntros } = {}) {
   const app = express();
-  app.use(express.static(dist));
-  app.get('/host', (req, res) => res.sendFile('index.html', { root: dist }));
+  app.use(compressed(dist));
+  app.use(express.static(dist, { maxAge: '1y', immutable: true, index: false })); // pictures and fonts
 
   const http = createServer(app);
-  const io = new Server(http);
+  const io = new Server(http, { maxHttpBufferSize: 10_000 }); // a student's code is far smaller
   const quiz = challenges.map(prepare);
 
   // All game state lives in memory. Restarting the server clears it.
@@ -94,7 +122,7 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
   };
 
   const publicState = () => {
-    const { topic, title, task, cases } = quiz[index];
+    const { topic, title, task, cases, starter, chips, hint } = quiz[index];
     const { type } = slides[position];
     // the front screen and intros have nothing open, answered or revealed
     const round = onQuestion() ? rounds[index] : { status: 'ready', answers: new Map(), elapsed: 0 };
@@ -112,7 +140,7 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
       topic,
       answered: solvedCount(round),
       // Nothing is sent early, so nobody can read ahead in the browser tools.
-      question: round.status === 'ready' ? null : { title, task, setup: cases[0].setup, expected: cases[0].expected },
+      question: round.status === 'ready' ? null : { title, task, hint, starter, chips, setup: cases[0].setup, expected: cases[0].expected },
       results: round.status === 'revealed' ? results() : null,
       picked,
       spin: spin && { id: spin.id, roll: spin.roll, pool: spin.pool, msLeft: spinLeft() },
@@ -135,11 +163,16 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
       };
     });
   };
-  const tellHost = () => io.to('host').emit('students', students());
+  const tellHost = batched(() => {
+    io.to('host').emit('students', students());
+    // only the projector shows the count, so phones are not sent it
+    if (onQuestion()) io.to('host').emit('progress', { answered: solvedCount(rounds[index]) });
+  });
   const broadcast = () => {
     io.emit('state', publicState());
     tellHost();
   };
+  const broadcastSoon = batched(broadcast); // for joins and dropped phones
 
   // This player's work on the task on screen.
   const mine = (id) => {
@@ -239,47 +272,41 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
       socket.data.token = id;
       ack({ token: id, name: player.name, roll: player.roll });
       socket.emit('mine', mine(id));
-      broadcast();
+      socket.emit('state', publicState()); // the new student sees the game at once
+      broadcastSoon(); // everyone else a moment later
     });
 
     // Students can try as often as they like until it passes. The server runs the code itself:
     // a phone saying "it works" is not trusted. "number" stops a late tap counting for another task.
-    on('submit', ({ code, number }, ack) => {
+    on('submit', async ({ code, number }, ack) => {
       const id = socket.data.token;
       const round = rounds[index];
       if (!id || !onQuestion() || round.status !== 'open' || number !== index + 1) return ack({ error: 'This task is not open' });
       if (typeof code !== 'string' || !code.trim()) return ack({ error: 'Write some code first' });
       if (code.length > MAX_CODE) return ack({ error: 'That code is too long' });
+      if (code.includes(BLANK)) return ack({ error: 'Fill in every ___ first' });
       const before = round.answers.get(id);
       if (before?.solved) return ack({ passed: true });
       const player = players.get(id);
-      if (Date.now() - (player.lastTry ?? 0) < WAIT_MS) return ack({ error: 'Wait a second, then submit again' });
+      if (player.marking || Date.now() - (player.lastTry ?? 0) < WAIT_MS) return ack({ error: 'Wait a second, then submit again' });
       player.lastTry = Date.now();
+      player.marking = true;
 
       const ms = elapsed(round); // the time they pressed Submit, not the time marking finished
-      const clean = straighten(code);
-      let first = null;
-      let passed = true;
-      for (const { setup, expected } of quiz[index].cases) {
-        const result = mark(clean, setup);
-        first ??= result;
-        if (result.error || result.output !== expected) {
-          passed = false;
-          break;
-        }
-      }
+      const { passed, shown, error } = await judge(code, quiz[index].cases);
+      player.marking = false;
       round.answers.set(id, { code, ms, solved: passed, attempts: (before?.attempts ?? 0) + 1 });
 
-      const shown = first.error === null && first.output === quiz[index].cases[0].expected;
       ack({
         passed,
-        error: passed ? null : first.error,
+        error: passed ? null : friendly(error),
         // right for the values they can see, wrong for others: they typed the answer in
-        hint: !passed && shown ? 'It works for these values only. Use the variables, not typed numbers or words.' : null,
+        hint: !passed && shown ? 'Almost. Use the variable name instead of typing its value.' : null,
       });
       socket.emit('mine', mine(id));
-      io.emit('progress', { answered: solvedCount(round) });
-      tellHost();
+      // if the host moved on or revealed meanwhile, scores and counts need sending again
+      if (round !== rounds[index] || round.status === 'revealed') broadcast();
+      else tellHost();
     });
 
     on('host:login', ({ key }, ack) => {
@@ -306,7 +333,7 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
       const player = players.get(socket.data.token);
       if (player?.socketId === socket.id) {
         player.socketId = null;
-        broadcast();
+        broadcastSoon();
       }
     });
   });

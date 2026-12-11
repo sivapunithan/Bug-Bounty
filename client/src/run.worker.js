@@ -12,7 +12,7 @@ self.onmessage = ({ data: code }) => {
   };
   let error = null;
   try {
-    new Function('console', `"use strict";\n${code}`)(console);
+    new Function('console', code)(console);
   } catch (e) {
     error = `${e.name}: ${e.message}`;
   }

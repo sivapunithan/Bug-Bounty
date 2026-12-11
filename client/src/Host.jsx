@@ -179,7 +179,7 @@ export default function Host() {
                   <p className="eyebrow">Up next</p>
                   <h1>{topic}</h1>
                   <p>
-                    <Smartphone size="1.2em" aria-hidden="true" /> The task and a code editor appear on every phone when you open it.
+                    <Smartphone size="1.2em" aria-hidden="true" /> The task appears on every phone when you open it.
                   </p>
                 </>
               )}
@@ -208,7 +208,7 @@ export default function Host() {
                   <p className="task">{question.task}</p>
                   <div className="split">
                     <pre>
-                      <code>{`${question.setup}\n// your code here`}</code>
+                      <code>{`${question.setup}\n\n${question.starter}`}</code>
                     </pre>
                     <div className="expected">
                       <h3>Expected output</h3>
