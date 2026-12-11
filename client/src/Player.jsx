@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CircleCheck, CircleX, Clock, Hourglass, Lock, Send, Timer, WifiOff } from 'lucide-react';
+import { ArrowRight, CircleCheck, CircleX, Hourglass, Timer, WifiOff } from 'lucide-react';
 import Intro from './Intro.jsx';
 import { ranked, rankOf, seconds } from './Leaderboard.jsx';
-import Options from './Options.jsx';
-import { optionOrder } from './order.js';
+import Playground from './Playground.jsx';
 import { socket, useGame, useStopwatch } from './socket.js';
 import Welcome from './Welcome.jsx';
 
@@ -11,19 +10,11 @@ import Welcome from './Welcome.jsx';
 const saved = () => JSON.parse(sessionStorage.getItem('player') || 'null');
 const block = (e) => e.preventDefault();
 
-const VERDICTS = {
-  right: { Icon: CircleCheck, text: 'Correct, +10' },
-  wrong: { Icon: CircleX, text: 'Not this time' },
-  missed: { Icon: Clock, text: 'No answer' },
-};
-
 export default function Player() {
   const game = useGame();
   const { players, phase, question, results, number, total, topic, online, ended, slide, intro } = game;
   const time = useStopwatch(game);
   const [me, setMe] = useState(null);
-  const [selected, setSelected] = useState({ number: 0, choice: null }); // can be changed until it is sent
-  const [sending, setSending] = useState(false);
   const [name, setName] = useState(saved()?.name ?? '');
   const [roll, setRoll] = useState(saved()?.roll ?? '');
   const [error, setError] = useState('');
@@ -78,18 +69,8 @@ export default function Player() {
   }
 
   const mine = players.find((p) => p.roll === me.roll);
-  // The server says what this student chose for whichever question is on screen.
-  const answer = game.mine.number === number && game.mine.choice !== null ? game.mine : null;
-  const picked = selected.number === number ? selected.choice : null;
-  const chosen = answer ? answer.choice : picked;
-  // the letter this student sees, for the button text
-  const letter = question && picked !== null ? 'ABCD'[optionOrder(me.roll, number, question.options.length).indexOf(picked)] : '';
-  const submit = () => {
-    setSending(true);
-    socket.timeout(5000).emit('answer', { choice: picked, number }, () => setSending(false));
-  };
-  const tone = !results ? '' : !answer ? 'missed' : answer.choice === results.correct ? 'right' : 'wrong';
-  const verdict = VERDICTS[tone];
+  // The server says how far this student got with whichever task is on screen.
+  const answer = game.mine.number === number ? game.mine : null;
 
   if (ended) {
     const top = ranked(players).slice(0, 10);
@@ -121,8 +102,8 @@ export default function Player() {
   }
 
   return (
-    // Copying is blocked so the code can't be pasted elsewhere. A screenshot still can't be stopped.
-    <main className="player" onCopy={block} onCut={block} onContextMenu={block}>
+    // Copying is blocked so code can't be passed around. A screenshot still can't be stopped.
+    <main className="player" onCopy={block} onCut={block}>
       <header>
         <span className="who">
           {me.name} <small>{me.roll}</small>
@@ -130,7 +111,7 @@ export default function Player() {
         {/* in the header, so the question and all four answers fit on a small phone */}
         {question && !results && (
           <span className="clock" role="timer">
-            <Timer size="1em" aria-hidden="true" /> {answer ? seconds(answer.ms) : `${time}s`}
+            <Timer size="1em" aria-hidden="true" /> {answer?.solved ? seconds(answer.ms) : `${time}s`}
           </span>
         )}
         <span className="stats">
@@ -163,7 +144,7 @@ export default function Player() {
         <div className="waiting">
           <Hourglass size="2.5rem" aria-hidden="true" />
           <h2>
-            Question {number} of {total}
+            Task {number} of {total}
           </h2>
           <p>{topic}. It appears here when your trainer opens it.</p>
         </div>
@@ -172,59 +153,30 @@ export default function Player() {
       {question && (
         <>
           {results && (
-            <div className={`verdict ${tone}`} role="status">
-              <verdict.Icon size="1.6rem" aria-hidden="true" />
+            <div className={`verdict ${answer?.solved ? 'right' : 'wrong'}`} role="status">
+              {answer?.solved ? <CircleCheck size="1.6rem" aria-hidden="true" /> : <CircleX size="1.6rem" aria-hidden="true" />}
               <span>
-                {verdict.text}
-                {answer && <small>You answered in {seconds(answer.ms)}</small>}
+                {answer?.solved ? 'Solved, +10' : 'Not solved'}
+                {answer?.solved && <small>You took {seconds(answer.ms)}</small>}
               </span>
             </div>
           )}
 
           <h2>{question.title}</h2>
-          <pre>
-            <code>{question.code}</code>
-          </pre>
-          <p className="ask">{results ? results.answer : 'Which one fixes it?'}</p>
-          <Options
-            options={question.options}
-            order={optionOrder(me.roll, number, question.options.length)}
-            // an unsent selection is not shown as "your answer" once the result is out
-            chosen={results ? (answer?.choice ?? null) : chosen}
-            results={results}
-            closed={Boolean(answer) || sending || phase !== 'open'}
-            onPick={(choice) => setSelected({ number, choice })}
-          />
-
-          {/* stays at the bottom of the phone, so the next step is always in view */}
-          {!results && (
-            <div className="send" role="status">
-              {answer ? (
-                <p className="sent">
-                  <CircleCheck size="1.5rem" aria-hidden="true" />
-                  <span>
-                    Answer sent
-                    <small>Wait for your trainer to show the answer</small>
-                  </span>
-                </p>
-              ) : phase === 'locked' ? (
-                <p className="sent shut">
-                  <Lock size="1.4rem" aria-hidden="true" />
-                  <span>
-                    Answers are locked
-                    <small>{picked === null ? 'No answer was sent' : 'Your choice was not sent'}</small>
-                  </span>
-                </p>
-              ) : (
-                <>
-                  <button className="primary" disabled={picked === null || sending || !online} onClick={submit}>
-                    <Send size="1.2em" aria-hidden="true" />
-                    {sending ? 'Sending…' : picked === null ? 'Tap an answer above' : `Submit answer ${letter}`}
-                  </button>
-                  <small>{picked === null ? 'Faster ranks higher' : 'You can still change it. It counts only after Submit.'}</small>
-                </>
-              )}
-            </div>
+          {results ? (
+            <>
+              <p className="ask">One way to write it</p>
+              <pre>
+                <code>{`${question.setup}\n\n${results.solution}`}</code>
+              </pre>
+              <div className="expected">
+                <h3>Output</h3>
+                <pre>{results.output}</pre>
+              </div>
+            </>
+          ) : (
+            // the key gives each task its own editor
+            <Playground key={number} question={question} number={number} roll={me.roll} mine={answer} locked={phase === 'locked'} online={online} />
           )}
         </>
       )}

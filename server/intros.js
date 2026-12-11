@@ -1,5 +1,5 @@
 // One short recap per topic, shown before its first question. Edit freely, then restart the server.
-// The keys must match the "topic" names in questions.js. Keep each short enough to fit the projector.
+// The keys must match the "topic" names in challenges.js. Keep each short enough to fit the projector.
 export default {
   Variables: {
     line: 'A variable is a named box that holds a value.',

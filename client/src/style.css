@@ -50,24 +50,6 @@ nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
 
 pre { flex-shrink: 0; margin: 0; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; color: #f1eee4; background: var(--code); border-radius: 10px; }
 
-/* the four choices */
-.options { display: grid; gap: 0.6rem; width: 100%; }
-.option { position: relative; display: flex; justify-content: flex-start; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.4rem; padding: 0.6rem 0.8rem; overflow: hidden; text-align: left; font-weight: 400; background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; }
-button.option:disabled { opacity: 1; }
-.option code { position: relative; z-index: 1; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.letter { display: grid; flex-shrink: 0; place-items: center; width: 2rem; aspect-ratio: 1; font-family: var(--mono); font-weight: 600; background: var(--paper); border: 1.5px solid var(--line); border-bottom-width: 3px; border-radius: 6px; }
-.option.chosen { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.option.chosen .letter { color: #fff; background: var(--accent); border-color: var(--accent); }
-.option.right { opacity: 1; border-color: var(--good); box-shadow: inset 0 0 0 1.5px var(--good); }
-.option.right .letter { color: #fff; background: var(--good); border-color: var(--good); }
-.options.done .option:not(.right, .chosen) { opacity: 0.6; }
-.options.done .option.chosen:not(.right) { opacity: 1; border-color: var(--bad); box-shadow: inset 0 0 0 1.5px var(--bad); }
-.options.done .option.chosen:not(.right) .letter { background: var(--bad); border-color: var(--bad); }
-.count { position: relative; z-index: 1; }
-.count { min-width: 2ch; text-align: right; font-weight: 700; }
-.share { position: absolute; inset: auto auto 0 0; height: 5px; background: var(--muted); }
-.option.right .share { background: var(--good); }
-
 /* phone */
 .player { width: min(100%, 36rem); margin: 0 auto; gap: 0.75rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .player header { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1.5px solid var(--line); }
@@ -110,8 +92,6 @@ pre.big { font-size: 1.8rem; padding: 1.75rem 2rem; }
 .progress span { display: block; height: 100%; background: var(--accent); transition: width 0.4s; }
 .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem; }
 .split pre { font-size: 1.3rem; padding: 1.25rem 1.5rem; }
-.split .options { align-content: start; }
-.split .option { min-height: 3.6rem; font-size: 1.1rem; padding: 0.6rem 1rem; }
 .explain p { display: flex; gap: 0.6rem; font-size: 1.35rem; font-weight: 500; }
 .explain svg { margin-top: 0.1em; color: var(--accent); }
 .quickest { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; padding: 0.75rem 0 0; list-style: none; border-top: 1.5px solid var(--line); }
@@ -192,9 +172,6 @@ pre.big { font-size: 1.8rem; padding: 1.75rem 2rem; }
 .join label, .join input { text-align: center; }
 pre { text-align: left; }
 pre code { display: block; width: fit-content; max-width: 100%; margin: 0 auto; }
-.split pre { display: grid; align-content: center; }
-.option { justify-content: center; }
-.option code { text-align: center; }
 .player header { flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 1.25rem; row-gap: 0.15rem; }
 .verdict { justify-content: center; }
 .notice, .explain p { justify-content: center; }
@@ -264,26 +241,10 @@ pre code { display: block; width: fit-content; max-width: 100%; margin: 0 auto; 
 .host .lesson pre { display: grid; align-content: center; font-size: 1.35rem; padding: 1.25rem 1.5rem; }
 .host .lesson li { font-size: 1.3rem; padding: 0.9rem 1.2rem; }
 
-/* answering on a phone: big targets, an obvious selection, one clear next step */
-button.option { min-height: 3.25rem; padding: 0.4rem 0.6rem; font-size: 1rem; border-width: 2px; border-radius: 14px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-button.option .letter { width: 2.2rem; font-size: 1.05rem; }
+/* the code playground */
 .player { gap: 0.5rem; padding-top: 10px; }
 .player header { padding-bottom: 0.4rem; }
-.player pre { padding: 0.6rem 0.7rem; font-size: 0.8rem; line-height: 1.45; }
-.player .options { gap: 0.45rem; }
-button.option:active:enabled { transform: scale(0.98); }
-.options:not(.done) button.option.chosen { color: #fff; background: var(--accent); border-color: var(--accent); box-shadow: 0 6px 14px rgb(154 52 18 / 0.3); }
-.options:not(.done) button.option.chosen .letter { color: var(--accent); background: #fff; border-color: #fff; }
-.options:not(.done) button.option:disabled:not(.chosen) { opacity: 0.55; }
-.options.done button.option.right { background: #e6f2ea; }
-.options.done button.option.chosen:not(.right) { background: #fbeae8; }
-.options.done button.option.chosen:not(.right) .mark-icon { color: var(--bad); }
-.option .mark-icon { position: relative; z-index: 1; }
-.option.right .mark-icon { color: var(--good); }
-button.option .tag { position: absolute; top: 0.25rem; right: 0.6rem; font-size: 0.72rem; font-weight: 700; }
-button.option.right .tag { color: var(--good); }
-button.option.chosen:not(.right) .tag { color: var(--bad); }
-.options.done button.option { padding-top: 1.15rem; }
+.player pre { padding: 0.6rem 0.7rem; font-size: 0.85rem; line-height: 1.45; }
 .player .ask { font-size: 1.15rem; font-weight: 700; }
 .send { position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 0.35rem; margin: auto -16px -16px; padding: 0.5rem 16px calc(0.4rem + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1.5px solid var(--line); }
 .send small { font-size: 0.8rem; }
@@ -291,6 +252,31 @@ button.option.chosen:not(.right) .tag { color: var(--bad); }
 .sent { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.2rem; padding: 0.4rem; font-size: 1.1rem; font-weight: 700; color: #fff; background: var(--good); border-radius: 14px; }
 .sent small { display: block; color: inherit; font-size: 0.85rem; }
 .sent.shut { background: var(--muted); }
+
+pre { font-family: var(--mono); font-variant-ligatures: none; }
+.task { font-weight: 600; font-size: 1.1rem; }
+.expected, .console { display: flex; flex-direction: column; gap: 0.25rem; }
+h3 { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.expected pre { color: var(--ink); background: var(--surface); border: 2px dashed var(--line); text-align: center; }
+.player .expected pre { max-height: 9rem; overflow: auto; }
+.editor { overflow: hidden; background: var(--code); border-radius: 10px; flex-shrink: 0; }
+.player .editor .given { margin: 0; border-radius: 0; color: #b9b4a5; border-bottom: 1px dashed #55524a; }
+.editor textarea { display: block; width: 100%; padding: 0.7rem; font: 16px/1.5 var(--mono); font-variant-ligatures: none; color: #f1eee4; caret-color: #f59e0b; background: transparent; border: 0; resize: vertical; user-select: text; -webkit-user-select: text; tab-size: 2; }
+.editor textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
+.keys button { min-width: 2.6rem; min-height: 2.5rem; padding: 0.3rem 0.5rem; font-family: var(--mono); font-variant-ligatures: none; }
+.console pre { color: var(--ink); background: var(--surface); border: 2px solid var(--line); white-space: pre-wrap; max-height: 12rem; overflow: auto; }
+.console.good h3, .console.good pre { color: var(--good); border-color: var(--good); }
+.console.bad h3, .console.bad pre { color: var(--bad); border-color: var(--bad); }
+.console p { font-weight: 600; color: var(--bad); }
+.buttons { display: flex; gap: 0.6rem; }
+.buttons button { flex: 1; }
+.host .task { font-size: 1.6rem; }
+.host .split { align-items: stretch; }
+.host .split > pre { display: grid; align-content: center; }
+.host .expected pre { flex: 1; display: grid; place-content: center; font-size: 1.5rem; white-space: pre-wrap; }
+.lists details pre { margin: 0.3rem 0; padding: 0.5rem; font-size: 0.8rem; }
+.lists summary { color: var(--accent); font-size: 0.85rem; cursor: pointer; }
 
 @media (max-width: 1100px) {
   .split { grid-template-columns: minmax(0, 1fr); }

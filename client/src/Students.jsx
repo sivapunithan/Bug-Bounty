@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { seconds } from './Leaderboard.jsx';
 
 function List({ title, rows, empty, children }) {
@@ -16,6 +16,12 @@ function List({ title, rows, empty, children }) {
               <span>
                 {s.name} <small>{s.roll}</small>
                 {!s.online && <small> · offline</small>}
+                {s.code && (
+                  <details>
+                    <summary>code</summary>
+                    <pre>{s.code}</pre>
+                  </details>
+                )}
               </span>
               {children(s)}
             </li>
@@ -26,28 +32,22 @@ function List({ title, rows, empty, children }) {
   );
 }
 
-// For the host: who still has to answer, who was slow, and who is behind.
-export default function Students({ students, phase, number, onClose }) {
-  const missing = students.filter((s) => s.ms === null);
+// For the host: who is still working, who was slow, who is behind, and what they wrote.
+export default function Students({ students, number, onClose }) {
+  const working = students.filter((s) => s.ms === null);
   const slowest = students.filter((s) => s.ms !== null).sort((a, b) => b.ms - a.ms);
   const lowest = [...students].sort((a, b) => a.score - b.score || b.timeMs - a.timeMs);
 
   return (
     <div className="overlay" role="dialog" aria-label="Students">
-      <h1>Students, question {number}</h1>
-      <p className="note">{phase === 'revealed' ? 'Ticks and crosses show who was right.' : 'Right or wrong shows after you reveal the answer.'}</p>
+      <h1>Students, task {number}</h1>
+      <p className="note">Open “code” to see what a student last submitted.</p>
       <div className="lists">
-        <List title="Not answered" rows={missing} empty="Everyone has answered.">
-          {() => null}
+        <List title="Not solved" rows={working} empty="Everyone has solved it.">
+          {(s) => <small>{s.attempts === 0 ? 'no try' : `${s.attempts} ${s.attempts === 1 ? 'try' : 'tries'}`}</small>}
         </List>
-        <List title="Slowest first" rows={slowest} empty="No answers yet.">
-          {(s) => (
-            <>
-              <b>{seconds(s.ms)}</b>
-              {s.right === true && <Check className="right" size="1.2em" aria-label="right" />}
-              {s.right === false && <X className="wrong" size="1.2em" aria-label="wrong" />}
-            </>
-          )}
+        <List title="Solved, slowest first" rows={slowest} empty="Nobody yet.">
+          {(s) => <b>{seconds(s.ms)}</b>}
         </List>
         <List title="Lowest score first" rows={lowest} empty="Nobody has joined.">
           {(s) => <b>{s.score} pts</b>}

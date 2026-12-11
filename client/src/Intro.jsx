@@ -2,7 +2,7 @@
 export default function Intro({ intro }) {
   return (
     <div className="lesson">
-      <p className="eyebrow">Before the questions</p>
+      <p className="eyebrow">Before you code</p>
       <h1>{intro.topic}</h1>
       <p className="line">{intro.line}</p>
       <div>

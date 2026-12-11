@@ -6,7 +6,6 @@ import confetti from 'canvas-confetti';
 import Brand from './Brand.jsx';
 import Intro from './Intro.jsx';
 import Leaderboard, { seconds } from './Leaderboard.jsx';
-import Options from './Options.jsx';
 import Podium from './Podium.jsx';
 import Students from './Students.jsx';
 import Welcome from './Welcome.jsx';
@@ -152,7 +151,7 @@ export default function Host() {
         <span className="where">
           {slide === 'question' ? (
             <>
-              Question <b>{number}</b> of {total}
+              Task <b>{number}</b> of {total}
               <span>{topic}</span>
             </>
           ) : (
@@ -180,7 +179,7 @@ export default function Host() {
                   <p className="eyebrow">Up next</p>
                   <h1>{topic}</h1>
                   <p>
-                    <Smartphone size="1.2em" aria-hidden="true" /> The question and options appear on every phone when you open it.
+                    <Smartphone size="1.2em" aria-hidden="true" /> The task and a code editor appear on every phone when you open it.
                   </p>
                 </>
               )}
@@ -198,7 +197,7 @@ export default function Host() {
               <div className="headline">
                 <h1>{question.title}</h1>
                 {results ? (
-                  <span className="ended">Answer</span>
+                  <span className="ended">Solution</span>
                 ) : (
                   <span className="timer">{time}s</span>
                 )}
@@ -206,13 +205,20 @@ export default function Host() {
 
               {!results && (
                 <>
-                  <pre className="big">
-                    <code>{question.code}</code>
-                  </pre>
+                  <p className="task">{question.task}</p>
+                  <div className="split">
+                    <pre>
+                      <code>{`${question.setup}\n// your code here`}</code>
+                    </pre>
+                    <div className="expected">
+                      <h3>Expected output</h3>
+                      <pre>{question.expected}</pre>
+                    </div>
+                  </div>
                   <div className="progress">
                     <p>
-                      <b>{answered}</b> of {players.length} have answered.{' '}
-                      {phase === 'locked' ? 'Answers are locked.' : 'Options are on your phones.'}
+                      <b>{answered}</b> of {players.length} have solved it.{' '}
+                      {phase === 'locked' ? 'Answers are locked.' : 'Write it on your phones.'}
                     </p>
                     <div>
                       <span style={{ width: `${players.length ? Math.min(100, (answered / players.length) * 100) : 0}%` }} />
@@ -225,17 +231,20 @@ export default function Host() {
                 <>
                   <div className="split">
                     <pre>
-                      <code>{question.code}</code>
+                      <code>{`${question.setup}\n\n${results.solution}`}</code>
                     </pre>
-                    <Options options={question.options} results={results} />
+                    <div className="expected">
+                      <h3>Output</h3>
+                      <pre>{results.output}</pre>
+                    </div>
                   </div>
                   <div className="explain">
                     <p>
-                      <Lightbulb size="1.3em" aria-hidden="true" /> {results.answer}
+                      <Lightbulb size="1.3em" aria-hidden="true" /> {results.solved} solved it, {results.tried - results.solved} tried and did not.
                     </p>
                   </div>
                   {results.quickest.length > 0 ? (
-                    <ol className="quickest" aria-label="Quickest correct answers">
+                    <ol className="quickest" aria-label="Quickest to solve">
                       <li className="label">
                         <Zap size="1.1em" aria-hidden="true" /> Quickest
                       </li>
@@ -246,7 +255,7 @@ export default function Host() {
                       ))}
                     </ol>
                   ) : (
-                    <p className="empty">Nobody got this one. Worth explaining again.</p>
+                    <p className="empty">Nobody solved this one. Worth going through together.</p>
                   )}
                 </>
               )}
@@ -254,7 +263,7 @@ export default function Host() {
           )}
         </section>
 
-        <aside className="side">
+      <aside className="side">
           <h2>
             Standings <small>top 8 of {players.length}</small>
           </h2>
@@ -278,12 +287,12 @@ export default function Host() {
         </button>
         {slide !== 'question' && (
           <button className="primary" disabled={!online} onClick={() => act('next')}>
-            <BookOpen size="1.1em" aria-hidden="true" /> {slide === 'intro' ? 'Start questions' : 'Begin'}
+            <BookOpen size="1.1em" aria-hidden="true" /> {slide === 'intro' ? 'Start tasks' : 'Begin'}
           </button>
         )}
         {slide === 'question' && phase === 'ready' && (
           <button className="primary" disabled={!online} onClick={() => act('open')}>
-            <Play size="1.1em" aria-hidden="true" /> Open question
+            <Play size="1.1em" aria-hidden="true" /> Open task
           </button>
         )}
         {phase === 'open' && (
@@ -330,7 +339,7 @@ export default function Host() {
           <p className="note">The winners show here and every student sees their place.</p>
           {unrevealed > 0 && (
             <p className="error">
-              {unrevealed} answered {unrevealed === 1 ? 'question is' : 'questions are'} not revealed yet and will not count.
+              {unrevealed} solved {unrevealed === 1 ? 'task is' : 'tasks are'} not revealed yet and will not count.
             </p>
           )}
           <nav>
@@ -351,7 +360,7 @@ export default function Host() {
         </div>
       )}
 
-      {studentsOpen && <Students students={game.students} phase={phase} number={number} onClose={() => setStudentsOpen(false)} />}
+      {studentsOpen && <Students students={game.students} number={number} onClose={() => setStudentsOpen(false)} />}
 
       {wheelOpen && <Wheel game={game} act={act} onClose={() => setWheelOpen(false)} />}
     </main>
