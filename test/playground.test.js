@@ -73,8 +73,9 @@ test('the server runs the code itself; only code that works for the secret value
     await sleep(1600);
     assert.equal((await ask(b, 'submit', { code: 'console.log(n + n);', number: 1 })).passed, true); // try again
 
+    assert.equal(score(await state(), '1'), 0); // still open: not counted yet
     await host('lock');
-    assert.equal(score(await state(), '1'), 0);
+    assert.equal(score(await state(), '1'), 10); // locked tasks count even if never revealed
     await host('reveal');
     now = await state();
     assert.deepEqual([score(now, '1'), score(now, '2'), score(now, '3')], [10, 10, 0]);

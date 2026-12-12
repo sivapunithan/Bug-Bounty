@@ -89,13 +89,14 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
   const elapsed = (round) => round.elapsed + (round.status === 'open' ? Date.now() - round.since : 0);
   const spinLeft = () => (spin ? Math.max(0, spin.endsAt - Date.now()) : 0);
 
-  // Worked out from the revealed tasks each time, so nothing can be counted twice.
+  // Worked out from the locked and revealed tasks each time, so nothing can be counted twice.
+  // Revealing only shows the answer; a task counts as soon as the host locks it or moves on.
   const totals = (id) => {
     let score = 0;
     let timeMs = 0;
     for (const { status, answers } of rounds) {
       const answer = answers.get(id);
-      if (status !== 'revealed' || !answer?.solved) continue;
+      if ((status !== 'locked' && status !== 'revealed') || !answer?.solved) continue;
       score += POINTS;
       timeMs += answer.ms;
     }
@@ -132,8 +133,6 @@ export function createGame(hostKey, { spinMs = 4_000, challenges = defaultChalle
       players: [...players].map(([id, { roll, name, socketId }]) => ({ roll, name, ...totals(id), online: socketId !== null })),
       phase: round.status,
       ended,
-      // solved but never revealed, so they would not count towards the final results
-      unrevealed: rounds.filter((r) => r.status !== 'revealed' && solvedCount(r) > 0).length,
       elapsedMs: elapsed(round),
       number: index + 1,
       take: rounds[index].take, // goes up when the host starts the task again

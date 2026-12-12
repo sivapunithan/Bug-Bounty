@@ -21,7 +21,7 @@ const SOUND = {
 
 export default function Host() {
   const game = useGame();
-  const { players, phase, question, results, answered, number, total, topic, online, ended, unrevealed, slide, intro } = game;
+  const { players, phase, question, results, answered, number, total, topic, online, ended, slide, intro } = game;
   const time = useStopwatch(game);
   const [key, setKey] = useState(sessionStorage.getItem('hostKey') ?? '');
   const [loggedIn, setLoggedIn] = useState(false);
@@ -347,11 +347,6 @@ export default function Host() {
         <div className="overlay confirm" role="dialog" aria-label="End the quiz">
           <h1>End the quiz and publish results?</h1>
           <p className="note">The winners show here and every student sees their place.</p>
-          {unrevealed > 0 && (
-            <p className="error">
-              {unrevealed} solved {unrevealed === 1 ? 'task is' : 'tasks are'} not revealed yet and will not count.
-            </p>
-          )}
           <nav>
             <button className="plain" onClick={() => setConfirmEnd(false)}>
               <X size="1.1em" aria-hidden="true" /> Not yet
